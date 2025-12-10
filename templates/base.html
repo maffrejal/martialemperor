@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Martial Master: Cultivation Game</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=ZCOOL+QingKe+HuangYou&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header class="game-header">
+            <h1><i class="fas fa-dragon"></i> Martial Master: Cultivation Journey</h1>
+            <nav>
+                <a href="{{ url_for('index') }}" class="nav-btn"><i class="fas fa-home"></i> Character</a>
+                <a href="{{ url_for('battle') }}" class="nav-btn"><i class="fas fa-fist-raised"></i> Battle Arena</a>
+                <a href="{{ url_for('index') }}#realms" class="nav-btn"><i class="fas fa-mountain"></i> Realms</a>
+            </nav>
+        </header>
+        
+        <main>
+            {% block content %}{% endblock %}
+        </main>
+        
+        <footer>
+            <p>Martial Master Game &copy; 2024 | Cultivate your path to immortality!</p>
+        </footer>
+    </div>
+    
+    <script src="{{ url_for('static', filename='js/game.js') }}"></script>
+</body>
+</html>

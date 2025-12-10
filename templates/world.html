@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="world-container">
+    <div class="world-header">
+        <h2><i class="fas fa-globe-asia"></i> World Map - Azure Dragon Empire</h2>
+        <div class="current-location">
+            <span>Current Location: </span>
+            <div class="current-city-badge">
+                <span class="city-icon">{{ current_city.icon }}</span>
+                <span class="city-name">{{ current_city.name }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="cities-grid">
+        {% for city in cities %}
+        <div class="city-card {{ 'current' if city.id == current_city.id else '' }}" 
+             style="border-color: {{ city.color }}">
+            <div class="city-card-header">
+                <div class="city-icon-title">
+                    <span class="city-icon-large">{{ city.icon }}</span>
+                    <h3>{{ city.name }}</h3>
+                </div>
+                <span class="city-prosperity {{ city.prosperity|lower|replace(' ', '-') }}">
+                    {{ city.prosperity }}
+                </span>
+            </div>
+            
+            <div class="city-description">
+                <p>{{ city.description }}</p>
+                <div class="city-specialty">
+                    <strong>Specialty:</strong> {{ city.specialty }}
+                </div>
+            </div>
+            
+            <div class="city-stats">
+                <div class="stat-row">
+                    <div class="stat-item">
+                        <span class="stat-label">Market Level</span>
+                        <span class="stat-value">{{ city.market_level }}</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Travel Cost</span>
+                        <span class="stat-value">{{ city.travel_cost }} 💎</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="city-resources">
+                <h4>Available Resources:</h4>
+                <div class="resources-list">
+                    {% for resource in city.resources %}
+                    <span class="resource-tag">{{ resource }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            {% if city.id != current_city.id %}
+            <button class="travel-btn" onclick="travelToCity({{ city.id }})"
+                    {% if character.spirit_stones < city.travel_cost %}disabled{% endif %}>
+                <i class="fas fa-plane"></i> Travel ({{ city.travel_cost }} 💎)
+            </button>
+            {% else %}
+            <button class="current-btn" disabled>
+                <i class="fas fa-map-marker-alt"></i> Current Location
+            </button>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+function travelToCity(cityId) {
+    if (confirm('Are you sure you want to travel? This will cost stamina.')) {
+        fetch(`/api/travel/${cityId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showNotification('Travel', data.message, 'success');
+                setTimeout(() => {
+                    window.location.reload();
+                }, 1500);
+            } else {
+                showNotification('Travel', data.message, 'error');
+            }
+        });
+    }
+}
+</script>
+{% endblock %}

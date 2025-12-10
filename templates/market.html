@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="market-container">
+    <div class="market-header">
+        <h2><i class="fas fa-store"></i> {{ current_city.name }} Market</h2>
+        <div class="market-info">
+            <div class="market-level">
+                <span class="label">Market Level:</span>
+                <span class="value {{ current_city.market_level|lower }}">{{ current_city.market_level }}</span>
+            </div>
+            <div class="market-specialty">
+                <span class="label">Specialty:</span>
+                <span class="value">{{ current_city.specialty }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="market-controls">
+        <div class="filter-tabs">
+            <button class="filter-btn active" data-filter="all">All Items</button>
+            <button class="filter-btn" data-filter="weapons">⚔️ Weapons</button>
+            <button class="filter-btn" data-filter="armor">🛡️ Armor</button>
+            <button class="filter-btn" data-filter="pills">💊 Pills</button>
+            <button class="filter-btn" data-filter="herbs">🌿 Herbs</button>
+            <button class="filter-btn" data-filter="materials">⚒️ Materials</button>
+        </div>
+        
+        <div class="search-sort">
+            <input type="text" id="marketSearch" placeholder="Search items..." class="search-input">
+            <select id="marketSort" class="sort-select">
+                <option value="price_asc">Price: Low to High</option>
+                <option value="price_desc">Price: High to Low</option>
+                <option value="rarity">Rarity</option>
+                <option value="tier">Tier</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="market-grid">
+        {% for market_item in market_items %}
+        <div class="market-item-card rarity-{{ market_item.item.rarity|lower }}" 
+             data-type="{{ market_item.item.type }}" 
+             data-rarity="{{ market_item.item.rarity }}">
+            <div class="item-header" style="border-left-color: {{ market_item.item.color }}">
+                <div class="item-icon-name">
+                    <span class="item-icon">{{ market_item.item.icon }}</span>
+                    <h4>{{ market_item.item.name }}</h4>
+                </div>
+                <span class="item-rarity {{ market_item.item.rarity|lower }}">
+                    {{ market_item.item.rarity }}
+                </span>
+            </div>
+            
+            <div class="item-description">
+                <p>{{ market_item.item.description }}</p>
+            </div>
+            
+            <div class="item-stats">
+                {% if market_item.item.attack_bonus > 0 %}
+                <div class="stat-badge">
+                    <span class="stat-icon">⚔️</span>
+                    <span class="stat-value">+{{ market_item.item.attack_bonus }} Attack</span>
+                </div>
+                {% endif %}
+                
+                {% if market_item.item.defense_bonus > 0 %}
+                <div class="stat-badge">
+                    <span class="stat-icon">🛡️</span>
+                    <span class="stat-value">+{{ market_item.item.defense_bonus }} Defense</span>
+                </div>
+                {% endif %}
+                
+                {% if market_item.item.health_bonus > 0 %}
+                <div class="stat-badge">
+                    <span class="stat-icon">❤️</span>
+                    <span class="stat-value">+{{ market_item.item.health_bonus }} Health</span>
+                </div>
+                {% endif %}
+                
+                {% if market_item.item.qi_bonus > 0 %}
+                <div class="stat-badge">
+                    <span class="stat-icon">✨</span>
+                    <span class="stat-value">+{{ market_item.item.qi_bonus }} Qi</span>
+                </div>
+                {% endif %}
+            </div>
+            
+            <div class="item-footer">
+                <div class="price-info">
+                    {% if market_item.discount > 0 %}
+                    <div class="original-price">
+                        {{ market_item.price }} 💎
+                    </div>
+                    <div class="discounted-price">
+                        {{ market_item.final_price }} 💎
+                        <span class="discount-badge">-{{ (market_item.discount * 100)|int }}%</span>
+                    </div>
+                    {% else %}
+                    <div class="current-price">
+                        {{ market_item.price }} 💎
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <button class="buy-btn" onclick="buyItem({{ market_item.id }})"
+                        {% if character.spirit_stones < market_item.final_price %}disabled{% endif %}>
+                    <i class="fas fa-shopping-cart"></i> Buy
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="player-inventory-preview">
+        <h3><i class="fas fa-box"></i> Your Inventory ({{ character.inventory|length }} items)</h3>
+        <div class="inventory-preview-grid">
+            {% for inv_item in character.get_inventory()[:12] %}
+            <div class="inventory-preview-slot">
+                <div class="preview-icon">{{ inv_item.item.icon }}</div>
+                <div class="preview-count">x{{ inv_item.quantity }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<script>
+function buyItem(marketItemId) {
+    fetch(`/api/buy_item/${marketItemId}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showNotification('Purchase', data.message, 'success');
+            setTimeout(() => {
+                window.location.reload();
+            }, 1000);
+        } else {
+            showNotification('Purchase', data.message, 'error');
+        }
+    });
+}
+
+// Filter functionality
+document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        
+        const filter = this.dataset.filter;
+        document.querySelectorAll('.market-item-card').forEach(card => {
+            if (filter === 'all' || card.dataset.type === filter) {
+                card.style.display = 'block';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    });
+});
+
+// Search functionality
+document.getElementById('marketSearch').addEventListener('input', function(e) {
+    const searchTerm = e.target.value.toLowerCase();
+    document.querySelectorAll('.market-item-card').forEach(card => {
+        const itemName = card.querySelector('h4').textContent.toLowerCase();
+        const itemDesc = card.querySelector('.item-description p').textContent.toLowerCase();
+        
+        if (itemName.includes(searchTerm) || itemDesc.includes(searchTerm)) {
+            card.style.display = 'block';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+});
+</script>
+{% endblock %}

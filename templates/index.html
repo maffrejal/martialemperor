@@ -1,0 +1,316 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="game-container">
+    <!-- Left Panel: Character Stats -->
+    <div class="panel character-panel">
+        <h2><i class="fas fa-user"></i> Character</h2>
+        
+        <div class="cultivation-stage-display">
+            <div class="stage-info">
+                <h3>Body Refinement</h3>
+                <div class="stage-progress">
+                    <span class="stage-label">Stage {{ character.body_refinement_stage }} / {{ character.max_body_refinement }}</span>
+                    <div class="progress-bar">
+                        <div class="progress-fill" 
+                             style="width: {{ (character.cultivation_exp / stage_requirements[character.body_refinement_stage]) * 100 if character.body_refinement_stage in stage_requirements else 100 }}%">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="vital-stats">
+            <div class="stat-item">
+                <span class="stat-label"><i class="fas fa-heart"></i> Health</span>
+                <div class="stat-value">{{ character.health }} / {{ character.max_health }}</div>
+                <div class="progress-bar small">
+                    <div class="progress-fill health" style="width: {{ (character.health / character.max_health) * 100 }}%"></div>
+                </div>
+            </div>
+            
+            <div class="stat-item">
+                <span class="stat-label"><i class="fas fa-bolt"></i> Qi Energy</span>
+                <div class="stat-value">{{ character.qi_energy }} / {{ character.max_qi_energy }}</div>
+                <div class="progress-bar small">
+                    <div class="progress-fill qi" style="width: {{ (character.qi_energy / character.max_qi_energy) * 100 }}%"></div>
+                </div>
+            </div>
+            
+            <div class="stat-item">
+                <span class="stat-label"><i class="fas fa-running"></i> Stamina</span>
+                <div class="stat-value">{{ character.stamina }} / {{ character.max_stamina }}</div>
+                <div class="progress-bar small">
+                    <div class="progress-fill stamina" style="width: {{ (character.stamina / character.max_stamina) * 100 }}%"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="combat-stats">
+            <div class="stat-row">
+                <div class="stat-box">
+                    <span class="stat-label"><i class="fas fa-crosshairs"></i> Attack</span>
+                    <span class="stat-value">{{ character.attack_power }}</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label"><i class="fas fa-shield-alt"></i> Defense</span>
+                    <span class="stat-value">{{ character.defense }}</span>
+                </div>
+            </div>
+            
+            <div class="stat-row">
+                <div class="stat-box">
+                    <span class="stat-label"><i class="fas fa-gem"></i> Spirit Stones</span>
+                    <span class="stat-value">{{ character.spirit_stones }}</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label"><i class="fas fa-coins"></i> Gold</span>
+                    <span class="stat-value">{{ character.gold }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="quick-actions">
+            <button class="action-btn cultivate-btn" onclick="cultivate()">
+                <i class="fas fa-meditation"></i> Cultivate
+            </button>
+            <button class="action-btn rest-btn" onclick="rest()">
+                <i class="fas fa-bed"></i> Rest
+            </button>
+        </div>
+
+        <div class="location-info">
+            <h3><i class="fas fa-map-marker-alt"></i> Current Location</h3>
+            <div class="current-city-card">
+                <div class="city-icon">{{ character.current_city.icon }}</div>
+                <div class="city-details">
+                    <div class="city-name">{{ character.current_city.name }}</div>
+                    <div class="city-specialty">{{ character.current_city.specialty }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Center Panel: Main Content -->
+    <div class="panel main-content-panel">
+        <h2 id="content-title">Martial Master Dashboard</h2>
+        
+        <div class="dashboard-grid">
+            <div class="dashboard-card world-card" onclick="window.location.href='/world'">
+                <div class="card-icon">🌍</div>
+                <h3>World Map</h3>
+                <p>Explore cities and travel</p>
+            </div>
+            
+            <div class="dashboard-card market-card" onclick="window.location.href='/market'">
+                <div class="card-icon">🏪</div>
+                <h3>Market</h3>
+                <p>Buy & sell items</p>
+            </div>
+            
+            <div class="dashboard-card house-card" onclick="window.location.href='/house'">
+                <div class="card-icon">🏠</div>
+                <h3>House</h3>
+                <p>Manage your residence</p>
+            </div>
+            
+            <div class="dashboard-card storage-card" onclick="window.location.href='/storage'">
+                <div class="card-icon">💍</div>
+                <h3>Storage Rings</h3>
+                <p>Manage inventory</p>
+            </div>
+            
+            <div class="dashboard-card alchemy-card" onclick="window.location.href='/alchemy'">
+                <div class="card-icon">⚗️</div>
+                <h3>Alchemy</h3>
+                <p>Craft pills & elixirs</p>
+            </div>
+            
+            <div class="dashboard-card realms-card" onclick="window.location.href='/realms'">
+                <div class="card-icon">🌌</div>
+                <h3>Secret Realms</h3>
+                <p>Explore dangerous realms</p>
+            </div>
+            
+            <div class="dashboard-card battle-card" onclick="window.location.href='/battle'">
+                <div class="card-icon">⚔️</div>
+                <h3>Battle Arena</h3>
+                <p>Test your skills</p>
+            </div>
+            
+            <div class="dashboard-card skills-card">
+                <div class="card-icon">📜</div>
+                <h3>Skills</h3>
+                <p>View & upgrade techniques</p>
+            </div>
+        </div>
+
+        <div class="recent-activities">
+            <h3><i class="fas fa-history"></i> Recent Activities</h3>
+            <div class="activity-list">
+                <div class="activity-item">
+                    <span class="activity-icon">🏆</span>
+                    <span class="activity-text">Defeated Shadow Demon in battle</span>
+                    <span class="activity-time">2 hours ago</span>
+                </div>
+                <div class="activity-item">
+                    <span class="activity-icon">🌿</span>
+                    <span class="activity-text">Collected 15 Spirit Herbs</span>
+                    <span class="activity-time">5 hours ago</span>
+                </div>
+                <div class="activity-item">
+                    <span class="activity-icon">💰</span>
+                    <span class="activity-text">Sold Iron Sword for 500 spirit stones</span>
+                    <span class="activity-time">1 day ago</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Panel: Quick Stats -->
+    <div class="panel quick-stats-panel">
+        <h2><i class="fas fa-chart-line"></i> Quick Stats</h2>
+        
+        <div class="stats-summary">
+            <div class="summary-item">
+                <span class="summary-label">Total Cultivation Exp</span>
+                <span class="summary-value">{{ character.cultivation_exp }}</span>
+            </div>
+            
+            <div class="summary-item">
+                <span class="summary-label">Alchemy Level</span>
+                <span class="summary-value">{{ character.alchemy_exp // 1000 }}</span>
+            </div>
+            
+            <div class="summary-item">
+                <span class="summary-label">Battles Won</span>
+                <span class="summary-value">{{ battle_stats.wins }}</span>
+            </div>
+            
+            <div class="summary-item">
+                <span class="summary-label">Cities Visited</span>
+                <span class="summary-value">{{ cities_visited }}</span>
+            </div>
+        </div>
+
+        <div class="quick-inventory">
+            <h3><i class="fas fa-box-open"></i> Quick Inventory</h3>
+            <div class="inventory-grid">
+                {% for item in quick_inventory %}
+                <div class="inventory-slot" data-item-id="{{ item.id }}" 
+                     title="{{ item.name }} (x{{ item.quantity }})">
+                    <div class="slot-icon">{{ item.icon }}</div>
+                    <div class="slot-count">{{ item.quantity }}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="time-info">
+            <h3><i class="fas fa-clock"></i> Game Time</h3>
+            <div class="time-display">
+                <div class="game-day">Day {{ game_day }}</div>
+                <div class="game-season">{{ game_season }}</div>
+                <div class="game-weather">{{ weather }}</div>
+            </div>
+        </div>
+
+        <div class="notifications">
+            <h3><i class="fas fa-bell"></i> Notifications</h3>
+            <div class="notification-list">
+                {% for notification in notifications %}
+                <div class="notification-item {{ notification.type }}">
+                    <span class="notification-icon">
+                        {% if notification.type == 'market' %}💰
+                        {% elif notification.type == 'battle' %}⚔️
+                        {% elif notification.type == 'realm' %}🌌
+                        {% else %}📢{% endif %}
+                    </span>
+                    <span class="notification-text">{{ notification.message }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modals -->
+<div id="cultivationModal" class="modal">
+    <div class="modal-content">
+        <span class="close-modal">&times;</span>
+        <h3>Cultivation</h3>
+        <div id="cultivationResult"></div>
+        <button id="startCultivation" class="action-btn">Begin Cultivation</button>
+    </div>
+</div>
+
+<script>
+// Initialize game
+document.addEventListener('DOMContentLoaded', function() {
+    updateCharacterDisplay();
+    startGameClock();
+});
+
+function updateCharacterDisplay() {
+    // Update character stats display
+    // This would be called after API calls
+}
+
+function startGameClock() {
+    // Update game time display
+    setInterval(() => {
+        // Update time display
+    }, 60000); // Update every minute
+}
+
+function cultivate() {
+    fetch('/api/cultivate', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showNotification('Cultivation', data.message, 'success');
+            updateCharacterDisplay();
+        } else {
+            showNotification('Cultivation', data.message, 'error');
+        }
+    });
+}
+
+function rest() {
+    fetch('/api/rest', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showNotification('Rest', data.message, 'success');
+            updateCharacterDisplay();
+        }
+    });
+}
+
+function showNotification(title, message, type = 'info') {
+    // Show notification toast
+    const notification = document.createElement('div');
+    notification.className = `notification-toast ${type}`;
+    notification.innerHTML = `
+        <strong>${title}</strong>
+        <p>${message}</p>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+        notification.remove();
+    }, 5000);
+}
+</script>
+{% endblock %}

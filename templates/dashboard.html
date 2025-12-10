@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Martial Master - Path to Immortality</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: #e4e4e4;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 2px solid #ff6b35;
+            box-shadow: 0 0 20px rgba(255, 107, 53, 0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        h1 {
+            color: #ff6b35;
+            text-shadow: 0 0 10px rgba(255, 107, 53, 0.8);
+            font-size: 2.5em;
+        }
+
+        .location-info {
+            text-align: right;
+        }
+
+        .current-city {
+            font-size: 1.3em;
+            color: #4ecdc4;
+            font-weight: bold;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 300px 1fr 300px;
+            gap: 20px;
+        }
+
+        .panel {
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid #4ecdc4;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 0 15px rgba(78, 205, 196, 0.2);
+        }
+
+        .panel h2 {
+            color: #4ecdc4;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+            border-bottom: 2px solid #4ecdc4;
+            padding-bottom: 10px;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            flex: 1;
+            min-width: 120px;
+            background: rgba(78, 205, 196, 0.2);
+            border: 2px solid #4ecdc4;
+            padding: 10px 15px;
+            border-radius: 8px;
+            color: #4ecdc4;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: #4ecdc4;
+            color: #000;
+            transform: translateY(-2px);
+        }
+
+        button {
+            background: linear-gradient(135deg, #4ecdc4, #44a08d);
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1em;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
+        }
+
+        /* City Styles */
+        .city-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .city-card {
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid;
+            border-radius: 8px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .city-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .city-card:hover::before {
+            left: 100%;
+        }
+
+        .city-card:hover {
+            transform: translateX(5px);
+        }
+
+        .city-card.jade { border-color: #90EE90; }
+        .city-card.crimson { border-color: #DC143C; }
+        .city-card.azure { border-color: #00BFFF; }
+        .city-card.golden { border-color: #FFD700; }
+        .city-card.shadow { border-color: #8B00FF; }
+
+        .city-name {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .city-specialty {
+            font-size: 0.85em;
+            color: #aaa;
+            margin-bottom: 8px;
+        }
+
+        .city-resources {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .resource-tag {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 0.75em;
+        }
+
+        /* Market Styles */
+        .market-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .market-section {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid rgba(78, 205, 196, 0.3);
+        }
+
+        .market-section h3 {
+            color: #ffd700;
+            margin-bottom: 12px;
+            font-size: 1.1em;
+        }
+
+        .market-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+        }
+
+        .market-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+            border-left-color: #4ecdc4;
+        }
+
+        .item-info {
+            flex: 1;
+        }
+
+        .item-name {
+            font-weight: bold;
+            color: #ffd700;
+            margin-bottom: 3px;
+        }
+
+        .item-desc {
+            font-size: 0.8em;
+            color: #aaa;
+        }
+
+        .item-price {
+            background: rgba(255, 215, 0, 0.2);
+            padding: 5px 10px;
+            border-radius: 5px;
+            color: #ffd700;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        /* Storage Styles */
+        .storage-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .storage-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 215, 0, 0.1);
+            padding: 12px;
+            border-radius: 6px;
+            border: 2px solid #ffd700;
+        }
+
+        .storage-capacity {
+            font-size: 1.1em;
+            color: #ffd700;
+            font-weight: bold;
+        }
+
+        .storage-ring-slot {
+            background: linear-gradient(135deg, #8b00ff, #4b0082);
+            padding: 15px;
+            border-radius: 8px;
+            border: 3px solid #da70d6;
+            margin-bottom: 15px;
+            box-shadow: 0 0 20px rgba(218, 112, 214, 0.4);
+        }
+
+        .ring-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .ring-name {
+            font-size: 1.2em;
+            color: #da70d6;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .ring-capacity {
+            color: #ffd700;
+            font-weight: bold;
+        }
+
+        .storage-grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 5px;
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 6px;
+        }
+
+        .storage-slot {
+            aspect-ratio: 1;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(78, 205, 196, 0.3);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .storage-slot:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: #4ecdc4;
+            transform: scale(1.1);
+        }
+
+        .slot-count {
+            position: absolute;
+            bottom: 2px;
+            right: 2px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 2px 5px;
+            border-radius: 8px;
+            font-size: 0.4em;
+            color: #4ecdc4;
+        }
+
+        .nested-ring {
+            background: linear-gradient(135deg, #ff6b35, #f7931e);
+            border-color: #ffd700;
+        }
+
+        /* Character Stats */
+        .stat-bar {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            font-weight: bold;
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .progress-bar {
+            height: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff6b35, #f7931e);
+            transition: width 0.3s ease;
+        }
+
+        .cultivation-stage {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 15px;
+            border: 2px solid #a78bfa;
+            box-shadow: 0 0 15px rgba(167, 139, 250, 0.4);
+        }
+
+        .stage-name {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #ffd700;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #4ecdc4;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #44a08d;
+        }
+
+        /* Content Area */
+        .content-area {
+            min-height: 600px;
+            overflow-y: auto;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* House Styles */
+        .house-upgrade {
+            background: rgba(255, 215, 0, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid #ffd700;
+            margin-bottom: 15px;
+        }
+
+        .upgrade-option {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .upgrade-info h4 {
+            color: #4ecdc4;
+            margin-bottom: 5px;
+        }
+
+        .upgrade-cost {
+            color: #ffd700;
+            font-weight: bold;
+        }
+
+        /* Realm Portal */
+        .realm-portal {
+            background: linear-gradient(135deg, #8b00ff, #4b0082);
+            border: 3px solid #da70d6;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 30px rgba(218, 112, 214, 0.5);
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(0.8); opacity: 0.5; }
+            50% { transform: scale(1.2); opacity: 1; }
+        }
+
+        .realm-portal::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(218, 112, 214, 0.3) 0%, transparent 70%);
+            animation: pulse 3s infinite;
+        }
+
+        .realm-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .skill-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 12px;
+            border-radius: 6px;
+            border-left: 4px solid #ff6b35;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .skill-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div>
+                <h1>⚔️ Martial Master</h1>
+                <p style="color: #4ecdc4;">Path to Immortality</p>
+            </div>
+            <div class="location-info">
+                <div class="current-city">📍 Jade Lotus City</div>
+                <div style="font-size: 0.9em; color: #aaa;">Azure Dragon Empire</div>
+            </div>
+        </header>
+
+        <div class="nav-menu">
+            <button class="nav-btn active" onclick="showTab('world')">🌍 World</button>
+            <button class="nav-btn" onclick="showTab('market'); loadMarket();">🏪 Market</button>
+            <button class="nav-btn" onclick="showTab('house')">🏠 House</button>
+            <button class="nav-btn" onclick="showTab('storage'); loadStorage();">🎒 Storage</button>
+            <button class="nav-btn" onclick="showTab('alchemy'); loadAlchemy();">⚗️ Alchemy</button>
+            <button class="nav-btn" onclick="showTab('realms')">🌌 Secret Realms</button>
+            <button class="nav-btn" onclick="showTab('battle')">⚔️ Battle</button>
+        </div>
+
+
+        <div class="main-grid">
+            <!-- Left Panel: Character Stats -->
+            <div class="panel">
+			{% with messages = get_flashed_messages() %}
+			  {% if messages %}
+				<div style="padding: 8px 12px; background: rgba(255,215,0,0.15); border-radius: 8px; margin: 5px 0;">
+				  {% for msg in messages %}
+					<p style="color: gold; font-weight: bold; margin: 0;">{{ msg }}</p>
+				  {% endfor %}
+				</div>
+			  {% endif %}
+			{% endwith %}
+                <h2>Character</h2>
+                <div class="cultivation-stage">
+                    <div class="stage-name">Body Refinement</div>
+					<p style="font-size: 14px; margin: 5px 0;">
+						Cultivation Level –
+						<strong>
+							<span id="realmValue">{{ player.cultivation_realm }}</span>
+							 •
+							<span id="stageValue">Stage {{ player.cultivation_stage }}/9</span>
+						</strong>
+					</p>
+                </div>
+				<h2>Combat Stats</h2>
+				<div class="stats-box">
+					<div class="stat-line">
+						<strong>ATK:</strong> {{ player.str - player.atk_penalty if player.atk_penalty else player.str }}
+						{% if player.atk_penalty %}
+							<span class="penalty">(-{{ player.atk_penalty }})</span>
+						{% endif %}
+					</div>
+
+					<div class="stat-line">
+						<strong>DEF:</strong> {{ player.defn - player.def_penalty if player.def_penalty else player.defn }}
+						{% if player.def_penalty %}
+							<span class="penalty">(-{{ player.def_penalty }})</span>
+						{% endif %}
+					</div>
+
+					<div class="stat-line">
+						<strong>AGI:</strong> {{ player.agi }}   <!-- can add penalties later -->
+					</div>
+
+					<div class="stat-line">
+						<strong>LUK:</strong> {{ player.luk }}
+					</div>
+				</div>
+
+                <div class="stat-bar">
+                    <div class="stat-label">
+                        <span>❤️ Health</span>
+                        <span id="hpValue">{{ player.hp }} / {{ player.max_hp }}</span>
+                    </div>
+					<div style="text-align: center; font-size: 18px; color: gold;">
+						🌟 Level {{ player.level }}
+					</div>
+					<div class="progress-bar">
+						<div class="progress-fill"
+							 style="width: {{ (player.hp / player.max_hp) * 100 }}%;"></div>
+					</div>
+                </div>
+
+				<div class="stat-bar">
+					<div class="stat-label">
+						<span>✨ Qi Energy</span>
+						<span id="qiValue">{{ player.qi }} / {{ player.max_qi }}</span>
+					</div>
+					<div class="progress-bar">
+						<div class="progress-fill"
+							 style="width: {{ (player.qi / player.max_qi) * 100 }}%;
+									background: linear-gradient(90deg, #4ecdc4, #44a08d);"></div>
+					</div>
+				</div>
+				<div class="stat-bar">
+					<div class="stat-label">
+						<span>⭐ Cultivation EXP</span>
+						<span id="expValue">{{ player.exp }} / {{ player.level * 100 }} (Lv {{ player.level }})</span>
+					</div>
+					<div class="progress-bar">
+						<div class="progress-fill"
+							 style="width: {{ (player.exp / (player.level * 100)) * 100 }}%;
+									background: linear-gradient(90deg, #ffd93d, #ffb300);"></div>
+					</div>
+				</div>
+
+                <div class="stat-bar">
+                    <div class="stat-label">
+                        <span>⚡ Stamina</span>
+                        <span>450 / 500</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 90%; background: linear-gradient(90deg, #f7931e, #ffd700);"></div>
+                    </div>
+                </div>
+
+                <div class="stat-bar">
+                    <div class="stat-label">
+                        <span>⚔️ Attack</span>
+                        <span>{{ player.str }}</span>
+                    </div>
+                </div>
+
+                <div class="stat-bar">
+                    <div class="stat-label">
+                        <span>🛡️ Defense</span>
+                        <span>{{ player.defn }}</span>
+                    </div>
+                </div>
+
+                <div class="stat-bar">
+                    <div class="stat-label">
+                        <span>💰 Spirit Stones</span>
+                        <span id="stonesValue">{{ player.spirit_stones }}</span>
+                    </div>
+                </div>
+
+                <button id="cultivateBtn" style="width: 100%; margin-top: 15px;">
+					🧘 Cultivate
+				</button>
+
+				<h2 style="margin-top: 20px;">Quick Inventory</h2>
+				<div class="quick-inventory">
+					{% for inv in inventory %}
+					<div class="quick-slot" onclick="inventoryAction('{{ inv.item.name }}', {{ inv.item.id }})">
+						<img src="/static/icons/{{ inv.item.id }}.png" class="item-icon"> 
+						<span class="item-name">{{ inv.item.name }}</span>
+						<span class="item-qty">x{{ inv.quantity }}</span>
+
+						<div class="tooltip">
+							<strong class="item-rarity-{{ inv.item.rarity }}">{{ inv.item.name }}</strong><br>
+							{{ inv.item.description }} <br>
+							{% if inv.item.pill_effect %}
+								Effect: {{ inv.item.pill_effect.effect_type }}  
+								{% if inv.item.pill_effect.amount %} +{{ inv.item.pill_effect.amount }}{% endif %}  
+								{% if inv.item.pill_effect.disease %}<br>Cures: {{ inv.item.pill_effect.disease.name }}{% endif %}
+							{% endif %}
+						</div>
+					</div>
+					{% endfor %}
+				</div>
+			</div>
+            <!-- Center Panel: Main Content -->
+            <div class="panel">
+                <h2 id="content-title">World Map</h2>
+                <div class="content-area" id="content-body">
+                    <!-- Dynamically injected -->
+                    
+
+
+                    <!-- TODO: other tabs (house, storage, alchemy, realms, battle) can remain as in your original file -->
+                </div> <!-- close content-area -->
+            </div> <!-- close center panel -->
+
+            <!-- Right panel remains as in your original file, then: -->
+        </div> <!-- close main-grid -->
+    </div> <!-- close container -->
+
+    <script>
+    document.getElementById("cultivateBtn").addEventListener("click", function () {
+        fetch("/cultivate", { method: "POST" })
+            .then(response => response.json())
+            .then(data => {
+                // Update UI values
+                document.getElementById("hpValue").innerText =
+                    data.hp + " / " + data.max_hp;
+                document.getElementById("qiValue").innerText =
+                    data.qi + " / " + data.max_qi;
+                document.getElementById("expValue").innerText =
+                    data.exp + " / " + (data.stage * 100);
+                document.getElementById("realmValue").innerText = data.realm;
+                document.getElementById("stageValue").innerText =
+                    "Stage " + data.stage + "/9";
+                document.getElementById("stonesValue").innerText =
+                    data.stones;
+            });
+    });
+
+
+function craftRecipe(id) {
+    fetch(`/alchemy/craft/${id}`, { method: "POST" })
+        .then(res => res.json())
+        .then(data => {
+            alert(data.success ? "Crafted!" : data.error);
+            loadAlchemy(); // refresh UI
+        });
+}
+
+function loadMarket() {
+    fetch("/market")
+        .then(res => res.json())
+        .then(data => {
+            const panel = document.getElementById("content-body");
+
+            panel.innerHTML = `
+                <div class="market-grid">
+                    ${data.map(i => `
+                        <div class="market-item">
+                            <div class="item-info">
+                                <div class="item-name">${i.name}</div>
+                                <div class="item-desc">${i.description || ''}</div>
+                            </div>
+                            <div class="item-price">💎 ${i.price}</div>
+                            <button onclick="buyItem(${i.id})"
+                                ${!i.can_buy ? 'disabled' : ''}>
+                                Buy
+                            </button>
+                        </div>
+                    `).join("")}
+                </div>
+            `;
+        });
+}
+
+
+function buyItem(id) {
+    fetch(`/market/buy/${id}`, { method: "POST" })
+        .then(res => res.json())
+        .then(data => {
+            alert(data.success ? "Purchased!" : data.error);
+            loadMarket();
+        });
+}
+
+let currentStorageView = "bag";
+
+function loadStorage() {
+    fetch("/storage")
+        .then(res => res.json())
+        .then(data => {
+            window.storageData = data;
+            renderStorageGrid();
+        });
+}
+
+function renderStorageGrid() {
+    const items = window.storageData.bag_items;
+    const panel = document.getElementById("content-body");
+
+    panel.innerHTML = `
+        <div class="storage-grid">
+            ${items.map(i => `
+                <div class="storage-item">
+                    <div class="item-name">${i.item}</div>
+                    <div class="item-qty">x${i.qty}</div>
+                </div>
+            `).join("")}
+        </div>
+    `;
+}
+
+
+function switchStorageTab(type) {
+    currentStorageView = type;
+
+    document.getElementById("tab-bag").classList.remove("active");
+    document.getElementById("tab-ring").classList.remove("active");
+
+    document.getElementById("tab-" + type).classList.add("active");
+
+    renderStorageGrid();
+}
+
+function showTab(tabName) {
+    const title = document.getElementById("content-title");
+    const body = document.getElementById("content-body");
+    body.innerHTML = ""; // Clear old content
+
+    if (tabName === "world") {
+        title.innerText = "World Map";
+        renderWorld();
+    }
+    else if (tabName === "storage") {
+        title.innerText = "Storage Management";
+        loadStorage();
+    }
+    else if (tabName === "market") {
+        title.innerText = "Marketplace";
+        loadMarket();  // Must be defined
+    }
+    else if (tabName === "alchemy") {
+        title.innerText = "Alchemy Lab";
+        loadAlchemy(); // Must be defined
+    }
+}
+
+
+function renderWorld() {
+    const panel = document.getElementById("content-body");
+    panel.innerHTML = `
+        <div class="city-list">
+
+            <div class="city-card jade">
+                <div class="city-name" style="color: #90EE90;">🏙️ Jade Lotus City</div>
+                <div class="city-specialty">⭐ Specialty: Alchemy & Medicinal Herbs</div>
+                <div style="margin: 8px 0; font-size: 0.9em;">
+                    <div>🏪 Market Level: Advanced</div>
+                    <div>💎 Prosperity: High</div>
+                </div>
+                <div class="city-resources">
+                    <span class="resource-tag">🌿 Spirit Herbs</span>
+                    <span class="resource-tag">💊 Pills</span>
+                    <span class="resource-tag">📖 Alchemy Texts</span>
+                </div>
+                <button style="width: 100%; margin-top: 10px; background: linear-gradient(135deg, #90EE90, #228B22);">Current Location</button>
+            </div>
+
+            <div class="city-card crimson">
+                <div class="city-name" style="color: #DC143C;">🔥 Crimson Phoenix City</div>
+                <div class="city-specialty">⭐ Specialty: Weapon Forging & Fire Techniques</div>
+                <div style="margin: 8px 0; font-size: 0.9em;">
+                    <div>🏪 Market Level: Master</div>
+                    <div>💎 Prosperity: Very High</div>
+                </div>
+                <div class="city-resources">
+                    <span class="resource-tag">⚔️ Weapons</span>
+                    <span class="resource-tag">🔥 Fire Crystals</span>
+                    <span class="resource-tag">⚒️ Forge Materials</span>
+                </div>
+                <button style="width: 100%; margin-top: 10px;">🚀 Travel (500 💎)</button>
+            </div>
+
+            <!-- Other cities... copy same format -->
+
+        </div>
+    `;
+}
+
+function loadAlchemy() {
+    fetch("/alchemy")
+        .then(res => res.json())
+        .then(recipes => {
+            renderAlchemyList(recipes);
+        });
+}
+
+
+function renderAlchemyList(recipes) {
+    const panel = document.getElementById("content-body");
+
+    panel.innerHTML = `
+        <div class="alchemy-grid">
+            ${recipes.map(r => `
+                <div class="alchemy-item">
+                    <div class="alchemy-name">${r.name}</div>
+                    <div class="alchemy-req">Requires: ${r.required_realm}</div>
+                    <div class="alchemy-ing">
+                        ${r.ingredients.map(i => `
+                            <span class="badge">${i.quantity_required}× ${i.item_name}</span>
+                        `).join("")}
+                    </div>
+                    <button onclick="craftRecipe(${r.id})">Craft</button>
+                </div>
+            `).join("")}
+        </div>
+    `;
+}
+
+
+function craftRecipe(id) {
+    fetch(`/alchemy/craft/${id}`, {method: "POST"})
+        .then(res => res.json())
+        .then(data => {
+            alert(data.success ? data.message : data.error);
+            loadAlchemy(); // refresh list with updated counts
+        });
+}
+
+
+    </script>
+</body>
+</html>

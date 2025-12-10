@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Alchemy</h1>
+
+<div id="alchemy-list" class="recipe-container"></div>
+
+<script>
+fetch("/alchemy")
+  .then(res => res.json())
+  .then(recipes => {
+    const container = document.getElementById("alchemy-list");
+    container.innerHTML = recipes.map(r => `
+      <div class="recipe-card ${r.canCraft ? '' : 'disabled'}">
+        <h3>${r.name}</h3>
+        <p>Result: ${r.result}</p>
+        <ul>
+          ${r.ingredients.map(i => `
+            <li class="${i.owned < i.required ? 'missing' : ''}">
+                ${i.item}: ${i.owned}/${i.required}
+            </li>
+          `).join("")}
+        </ul>
+        <button onclick="craft(${r.id})" ${!r.canCraft ? 'disabled' : ''}>
+          Craft
+        </button>
+      </div>
+    `).join("");
+  });
+
+function craft(id) {
+  fetch("/alchemy/craft/" + id, { method: "POST" })
+    .then(res => res.json())
+    .then(data => {
+      alert(data.success ? "Crafted!" : data.error);
+      window.location.reload();
+    });
+}
+</script>
+
+<style>
+.recipe-container {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+}
+.recipe-card {
+  border: 1px solid #888;
+  border-radius: 6px;
+  padding: 12px;
+}
+.missing {
+  color: #ff4444;
+  font-weight: bold;
+}
+.recipe-card.disabled {
+  opacity: 0.5;
+}
+</style>
+{% endblock %}

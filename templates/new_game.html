@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Martial Emperor – New Game</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #111 url('/static/images/bg.jpg') no-repeat center center fixed;
+            background-size: cover;
+            color: #f8f8f8;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .container {
+            background: rgba(0,0,0,0.6);
+            padding: 30px 40px;
+            border-radius: 10px;
+            text-align: center;
+            width: 350px;
+        }
+        h1 {
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        input[type=text] {
+            width: 100%;
+            padding: 10px;
+            margin: 12px 0;
+            border-radius: 6px;
+            border: none;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #a21010;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+        button:hover {
+            background: #c81818;
+        }
+        a {
+            color: #ddd;
+            display: block;
+            margin-top: 15px;
+            text-decoration: none;
+        }
+        a:hover {
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>New Game</h1>
+    
+    <form action="/start_game" method="POST">
+        <label>Enter Emperor Name</label>
+        <input type="text" name="player_name" placeholder="Your Name..." required>
+
+        <button type="submit">Begin Journey</button>
+    </form>
+
+    <a href="/">⬅ Back to Main Menu</a>
+</div>
+
+</body>
+</html>

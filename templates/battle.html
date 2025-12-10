@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="battle-container">
+    <div class="battle-panel">
+        <h2><i class="fas fa-fist-raised"></i> Battle Arena</h2>
+        
+        <!-- Character Stats -->
+        <div class="battle-character">
+            <h3>You - Stage {{ character.body_refinement_stage }} Cultivator</h3>
+            <div class="battle-stats">
+                <div class="battle-stat">
+                    <span>Health: {{ character.health }}/{{ character.max_health }}</span>
+                    <div class="stat-bar small">
+                        <div class="bar-fill health" style="width: {{ (character.health / character.max_health) * 100 }}%"></div>
+                    </div>
+                </div>
+                <div class="battle-stat">
+                    <span>Qi: {{ character.qi_energy }}/{{ character.max_qi_energy }}</span>
+                    <div class="stat-bar small">
+                        <div class="bar-fill qi" style="width: {{ (character.qi_energy / character.max_qi_energy) * 100 }}%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Enemy -->
+        <div class="battle-enemy">
+            <h3><i class="fas fa-ghost"></i> Shadow Demon</h3>
+            <div class="enemy-stats">
+                <div class="enemy-stat">
+                    <span>Health: <span id="enemyHealth">1200</span>/1200</span>
+                    <div class="stat-bar small">
+                        <div class="bar-fill enemy-health" id="enemyHealthBar" style="width: 100%"></div>
+                    </div>
+                </div>
+                <div class="enemy-stat">
+                    <span>Defense: 150</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Battle Log -->
+        <div class="battle-log">
+            <h4>Battle Log</h4>
+            <div id="battleLogContent">
+                <p>Battle started! Face the Shadow Demon!</p>
+            </div>
+        </div>
+        
+        <!-- Battle Actions -->
+        <div class="battle-actions">
+            <h4>Attack Techniques</h4>
+            <form id="battleForm">
+                <div class="action-buttons">
+                    <button type="button" class="battle-btn iron-fist" onclick="performAction('attack_iron_fist')">
+                        <i class="fas fa-fist-raised"></i> Iron Fist Technique
+                    </button>
+                    <button type="button" class="battle-btn qi-blast" onclick="performAction('blast')">
+                        <i class="fas fa-bolt"></i> Qi Blast (100 Qi)
+                    </button>
+                    <button type="button" class="battle-btn defend" onclick="performAction('defend')">
+                        <i class="fas fa-shield-alt"></i> Defend Stance
+                    </button>
+                    <button type="button" class="battle-btn pit" onclick="performAction('use_pit')">
+                        <i class="fas fa-hole"></i> Use Pit (50 Stones)
+                    </button>
+                </div>
+            </form>
+        </div>
+        
+        <div class="battle-navigation">
+            <a href="{{ url_for('index') }}" class="nav-btn"><i class="fas fa-arrow-left"></i> Back to Character</a>
+        </div>
+    </div>
+</div>
+
+<script>
+let enemyHealth = 1200;
+const enemyMaxHealth = 1200;
+
+function updateEnemyHealth(newHealth) {
+    enemyHealth = newHealth;
+    const healthPercent = (enemyHealth / enemyMaxHealth) * 100;
+    document.getElementById('enemyHealth').textContent = enemyHealth;
+    document.getElementById('enemyHealthBar').style.width = healthPercent + '%';
+}
+
+function addBattleLog(message) {
+    const logContent = document.getElementById('battleLogContent');
+    const logEntry = document.createElement('p');
+    logEntry.textContent = message;
+    logContent.prepend(logEntry);
+    
+    // Keep only last 5 log entries
+    const entries = logContent.querySelectorAll('p');
+    if (entries.length > 5) {
+        entries[entries.length - 1].remove();
+    }
+}
+
+function performAction(action) {
+    fetch('/battle', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: `action=${action}&enemy_health=${enemyHealth}&enemy_defense=150`
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Update enemy health
+            updateEnemyHealth(data.enemy_health);
+            
+            // Add battle log entries
+            data.battle_log.forEach(message => {
+                addBattleLog(message);
+            });
+            
+            // Update character stats display
+            document.querySelector('.battle-character .health').style.width = 
+                (data.character.health / data.character.max_health) * 100 + '%';
+            document.querySelector('.battle-character .qi').style.width = 
+                (data.character.qi_energy / data.character.max_qi_energy) * 100 + '%';
+            
+            // Check if enemy defeated
+            if (data.enemy_defeated) {
+                addBattleLog("Shadow Demon defeated! You gained 200 spirit stones!");
+                setTimeout(() => {
+                    if (confirm("Enemy defeated! Start new battle?")) {
+                        location.reload();
+                    }
+                }, 1000);
+            }
+            
+            // Check if player defeated
+            if (data.character.health <= 0) {
+                addBattleLog("You have been defeated!");
+                setTimeout(() => {
+                    alert("You were defeated! Returning to character screen...");
+                    window.location.href = "{{ url_for('index') }}";
+                }, 1500);
+            }
+        }
+    });
+}
+
+// Initialize battle
+addBattleLog("You enter the Battle Arena...");
+addBattleLog("A Shadow Demon appears before you!");
+</script>
+{% endblock %}
